@@ -1,0 +1,2145 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 New Year Planner</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif'],
+          },
+          colors: {
+            stonebg: '#F8F7F4',
+            ink: '#1C1B18',
+            terracotta: '#C4623D',
+            sage: '#4A7C59',
+            slateaccent: '#3B5B8C',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    .glass-card {
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+    .glass-card:hover {
+      box-shadow: 0 8px 24px -12px rgba(28, 27, 24, 0.12);
+    }
+    .dark .glass-card:hover {
+      box-shadow: 0 8px 24px -12px rgba(0, 0, 0, 0.45);
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.3); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(120, 113, 108, 0.5); }
+
+    /* Print styling */
+    @media print {
+      header nav, .no-print, #toastContainer { display: none !important; }
+      body { background: #fff !important; color: #000 !important; }
+      .print-break { page-break-inside: avoid; }
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: #1C1B18;
+      color: #FFFFFF;
+    }
+    .dark .tab-btn[aria-selected="true"] {
+      background-color: #F8F7F4;
+      color: #1C1B18;
+    }
+    input[type="range"] {
+      accent-color: #C4623D;
+    }
+  </style>
+</head>
+<body class="bg-[#F8F7F4] text-[#1C1B18] dark:bg-[#141413] dark:text-[#F5F4F0] min-h-screen antialiased selection:bg-[#C4623D]/20">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-[#F8F7F4]/90 dark:bg-[#141413]/90 backdrop-blur-md border-b border-stone-200/80 dark:border-stone-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-[#1C1B18] dark:bg-[#F5F4F0] text-white dark:text-[#141413] flex items-center justify-center font-serif font-bold text-base shrink-0 shadow-sm">
+            27
+          </div>
+          <div class="min-w-0">
+            <h1 class="font-semibold text-sm sm:text-base tracking-tight truncate">2027 New Year Planner</h1>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400 truncate hidden sm:block" id="headerSubtitle">Plan your year with clarity</p>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-1 bg-stone-200/60 dark:bg-stone-800/70 p-1 rounded-xl" role="tablist" aria-label="Planner views">
+          <button type="button" data-tab="overview" aria-selected="true" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Overview
+          </button>
+          <button type="button" data-tab="goals" aria-selected="false" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="target" class="w-3.5 h-3.5"></i> Goals
+          </button>
+          <button type="button" data-tab="calendar" aria-selected="false" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> 2027 Calendar
+          </button>
+          <button type="button" data-tab="habits" aria-selected="false" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="flame" class="w-3.5 h-3.5"></i> Habits
+          </button>
+          <button type="button" data-tab="budget" aria-selected="false" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Budget
+          </button>
+          <button type="button" data-tab="reflection" aria-selected="false" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition-colors flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Reflection
+          </button>
+        </nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-1.5 shrink-0 no-print">
+          <button type="button" id="openQuickAddBtn" title="Quick add" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#C4623D] hover:bg-[#B05431] text-white text-xs font-medium transition-colors shadow-sm">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Add</span>
+          </button>
+          <button type="button" id="openDataMenuBtn" title="Export, import, or reset" class="p-2 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-200/60 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition-colors">
+            <i data-lucide="download" class="w-4 h-4"></i>
+          </button>
+          <button type="button" id="themeToggleBtn" title="Toggle light or dark mode" class="p-2 rounded-lg border border-stone-200 dark:border-stone-700 hover:bg-stone-200/60 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition-colors">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Navigation -->
+      <nav class="flex md:hidden items-center gap-1 overflow-x-auto pb-2.5 pt-0.5 no-scrollbar" role="tablist" aria-label="Mobile planner views">
+        <button type="button" data-tab="overview" aria-selected="true" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap flex items-center gap-1 shrink-0">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Overview
+        </button>
+        <button type="button" data-tab="goals" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 whitespace-nowrap flex items-center gap-1 shrink-0">
+          <i data-lucide="target" class="w-3.5 h-3.5"></i> Goals
+        </button>
+        <button type="button" data-tab="calendar" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 whitespace-nowrap flex items-center gap-1 shrink-0">
+          <i data-lucide="calendar-days" class="w-3.5 h-3.5"></i> Calendar
+        </button>
+        <button type="button" data-tab="habits" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 whitespace-nowrap flex items-center gap-1 shrink-0">
+          <i data-lucide="flame" class="w-3.5 h-3.5"></i> Habits
+        </button>
+        <button type="button" data-tab="budget" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 whitespace-nowrap flex items-center gap-1 shrink-0">
+          <i data-lucide="wallet" class="w-3.5 h-3.5"></i> Budget
+        </button>
+        <button type="button" data-tab="reflection" aria-selected="false" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 whitespace-nowrap flex items-center gap-1 shrink-0">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Reflection
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-16">
+
+    <!-- OVERVIEW VIEW -->
+    <section id="view-overview" class="view-section space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-[#1C1B18] dark:bg-[#22211E] text-white p-6 sm:p-8 shadow-sm border border-stone-800">
+        <div class="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-[#C4623D]/20 blur-3xl pointer-events-none"></div>
+        <div class="absolute right-24 -bottom-16 w-48 h-48 rounded-full bg-[#4A7C59]/20 blur-3xl pointer-events-none"></div>
+
+        <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 text-xs font-medium text-stone-200">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#E59876]"></i>
+              <span id="countdownLabel">Counting down to 2027</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-serif font-medium tracking-tight">
+              Your 2027 Word:
+              <button type="button" id="editThemeBtn" class="underline decoration-[#C4623D] decoration-2 underline-offset-4 hover:text-[#F0B297] transition-colors inline-flex items-center gap-1.5" title="Click to change your Word of the Year">
+                <span id="wordOfYearDisplay">Momentum</span>
+                <i data-lucide="pencil" class="w-4 h-4 opacity-70"></i>
+              </button>
+            </h2>
+            <p class="text-sm text-stone-300 leading-relaxed" id="yearIntentionDisplay">
+              Build steady daily systems, finish what matters most each quarter, and leave room for rest and curiosity.
+            </p>
+          </div>
+
+          <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 sm:min-w-[240px] border border-white/10 shrink-0">
+            <div class="flex items-center justify-between text-xs text-stone-300 mb-2">
+              <span>2027 Progress</span>
+              <span id="yearProgressPct" class="font-semibold text-white">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/15 overflow-hidden">
+              <div id="yearProgressBar" class="h-full bg-gradient-to-r from-[#C4623D] to-[#E59876] rounded-full transition-all duration-500" style="width: 0%;"></div>
+            </div>
+            <p id="yearProgressSub" class="text-[11px] text-stone-300 mt-2">365 fresh days ahead in 2027.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Active Goals</span>
+            <span class="w-7 h-7 rounded-lg bg-[#C4623D]/10 text-[#C4623D] flex items-center justify-center">
+              <i data-lucide="target" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-semibold tracking-tight" id="kpiGoalsTotal">0</div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1"><span id="kpiGoalsCompleted">0</span> completed</p>
+        </div>
+
+        <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Avg. Goal Progress</span>
+            <span class="w-7 h-7 rounded-lg bg-[#3B5B8C]/10 text-[#3B5B8C] dark:text-[#7DA4DF] flex items-center justify-center">
+              <i data-lucide="trending-up" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-semibold tracking-tight" id="kpiAvgProgress">0%</div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Across all categories</p>
+        </div>
+
+        <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Weekly Habits</span>
+            <span class="w-7 h-7 rounded-lg bg-[#4A7C59]/10 text-[#4A7C59] dark:text-[#7FBC91] flex items-center justify-center">
+              <i data-lucide="flame" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-semibold tracking-tight" id="kpiHabitsRate">0%</div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1"><span id="kpiHabitsChecked">0</span> checks this week</p>
+        </div>
+
+        <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Planned Tasks</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-semibold tracking-tight" id="kpiTasksDone">0/0</div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Scheduled on 2027 calendar</p>
+        </div>
+      </div>
+
+      <!-- Charts & Top Priorities Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <!-- Category Progress Chart -->
+        <div class="bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-semibold text-sm">Goal Progress by Area</h3>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Average completion % per category</p>
+            </div>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="overviewCategoryChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Focus Goals & Upcoming -->
+        <div class="lg:col-span-2 bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-semibold text-sm">2027 Focus Priorities</h3>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Your top active goals this year</p>
+            </div>
+            <button type="button" data-jump="goals" class="text-xs font-medium text-[#C4623D] hover:underline flex items-center gap-1">
+              Manage all <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div id="overviewGoalsList" class="space-y-3 flex-1"></div>
+        </div>
+      </div>
+
+      <!-- Quarterly Roadmap Strip -->
+      <div class="bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="font-semibold text-sm">2027 Quarterly Roadmap</h3>
+          <span class="text-xs text-stone-500 dark:text-stone-400">Click any quarter to filter Goals</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="quarterlyRoadmapGrid"></div>
+      </div>
+    </section>
+
+    <!-- GOALS VIEW -->
+    <section id="view-goals" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold tracking-tight">2027 Goals & Milestones</h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Break big New Year ambitions into concrete milestones and track progress.</p>
+        </div>
+        <button type="button" id="addGoalBtn" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#1C1B18] dark:bg-[#F5F4F0] text-white dark:text-[#141413] text-xs font-medium hover:opacity-90 transition-opacity shrink-0">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> New 2027 Goal
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="flex flex-wrap items-center gap-2 bg-white dark:bg-[#1E1D1B] p-3 rounded-2xl border border-stone-200/80 dark:border-stone-800">
+        <select id="goalFilterCategory" class="text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#C4623D] outline-none">
+          <option value="All">All Categories</option>
+          <option value="Career">Career</option>
+          <option value="Finance">Finance</option>
+          <option value="Health">Health</option>
+          <option value="Learning">Learning</option>
+          <option value="Personal">Personal</option>
+          <option value="Relationships">Relationships</option>
+        </select>
+        <select id="goalFilterQuarter" class="text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#C4623D] outline-none">
+          <option value="All">All Quarters</option>
+          <option value="Q1">Q1 (Jan–Mar)</option>
+          <option value="Q2">Q2 (Apr–Jun)</option>
+          <option value="Q3">Q3 (Jul–Sep)</option>
+          <option value="Q4">Q4 (Oct–Dec)</option>
+        </select>
+        <select id="goalFilterStatus" class="text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#C4623D] outline-none">
+          <option value="All">All Statuses</option>
+          <option value="active">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <button type="button" id="resetGoalFiltersBtn" class="text-xs text-stone-500 hover:text-stone-900 dark:hover:text-white px-2 py-1 ml-auto">Clear filters</button>
+      </div>
+
+      <!-- Goals Grid -->
+      <div id="goalsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- 2027 CALENDAR VIEW -->
+    <section id="view-calendar" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold tracking-tight">2027 Calendar & Daily Schedule</h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Select any day in 2027 to plan tasks, appointments, and priorities.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="prevMonthBtn" class="p-2 rounded-lg bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" title="Previous month">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <select id="monthSelect" class="text-xs font-semibold bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#C4623D] outline-none"></select>
+          <button type="button" id="nextMonthBtn" class="p-2 rounded-lg bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors" title="Next month">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Month Grid -->
+        <div class="lg:col-span-2 bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="grid grid-cols-7 gap-1 mb-2 text-center text-[11px] font-medium text-stone-500 dark:text-stone-400">
+            <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-1.5"></div>
+          <div class="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 flex flex-wrap items-center gap-4 text-[11px] text-stone-500 dark:text-stone-400">
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#C4623D]"></span> Open task</span>
+            <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-[#4A7C59]"></span> All done</span>
+            <span class="ml-auto" id="calendarMonthSummary"></span>
+          </div>
+        </div>
+
+        <!-- Selected Day Panel -->
+        <div class="bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 flex flex-col">
+          <div class="mb-4">
+            <p class="text-[11px] uppercase tracking-wider text-[#C4623D] font-semibold">Selected Date</p>
+            <h3 id="selectedDateTitle" class="text-lg font-semibold mt-0.5">Friday, Jan 1, 2027</h3>
+          </div>
+
+          <form id="dayTaskForm" class="flex gap-2 mb-4">
+            <input type="text" id="dayTaskInput" placeholder="Add a task or event..." required class="flex-1 min-w-0 text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none" />
+            <button type="submit" class="px-3 py-2 rounded-lg bg-[#1C1B18] dark:bg-[#F5F4F0] text-white dark:text-[#141413] text-xs font-medium hover:opacity-90 shrink-0">Add</button>
+          </form>
+
+          <div id="dayTasksList" class="space-y-2 flex-1 overflow-y-auto max-h-72 pr-1"></div>
+
+          <div class="mt-4 pt-4 border-t border-stone-100 dark:border-stone-800">
+            <label for="dayNoteInput" class="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1.5">Daily Note / Top Priority</label>
+            <textarea id="dayNoteInput" rows="3" placeholder="What would make this day a win?" class="w-full text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg p-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none resize-none"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HABITS VIEW -->
+    <section id="view-habits" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold tracking-tight">Daily Habit Tracker</h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Small repeated wins build your 2027. Toggle days to track consistency.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="prevWeekBtn" class="p-2 rounded-lg bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800" title="Previous week">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <span id="habitWeekLabel" class="text-xs font-medium px-2 min-w-[130px] text-center">Week 1 • Jan 2027</span>
+          <button type="button" id="nextWeekBtn" class="p-2 rounded-lg bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800" title="Next week">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Add Habit Bar -->
+      <form id="addHabitForm" class="flex flex-col sm:flex-row gap-2 bg-white dark:bg-[#1E1D1B] p-3 rounded-2xl border border-stone-200/80 dark:border-stone-800">
+        <input type="text" id="habitNameInput" placeholder="New habit (e.g. Walk 20 mins, Save $10, Read 10 pages)" required class="flex-1 text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none" />
+        <select id="habitColorSelect" class="text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none">
+          <option value="#4A7C59">Sage Green</option>
+          <option value="#C4623D">Terracotta</option>
+          <option value="#3B5B8C">Slate Blue</option>
+          <option value="#B45309">Amber</option>
+          <option value="#6D28D9">Plum</option>
+        </select>
+        <button type="submit" class="px-4 py-2.5 rounded-lg bg-[#1C1B18] dark:bg-[#F5F4F0] text-white dark:text-[#141413] text-xs font-medium hover:opacity-90 shrink-0">Add Habit</button>
+      </form>
+
+      <!-- Habit Grid -->
+      <div class="bg-white dark:bg-[#1E1D1B] rounded-2xl border border-stone-200/80 dark:border-stone-800 overflow-x-auto">
+        <table class="w-full text-left min-w-[600px]">
+          <thead>
+            <tr id="habitTableHead" class="border-b border-stone-200/80 dark:border-stone-800 text-[11px] font-medium text-stone-500 dark:text-stone-400"></tr>
+          </thead>
+          <tbody id="habitTableBody" class="divide-y divide-stone-100 dark:divide-stone-800/70"></tbody>
+        </table>
+      </div>
+
+      <!-- Habit Consistency Chart -->
+      <div class="bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800">
+        <div class="mb-3">
+          <h3 class="font-semibold text-sm">Weekly Completion Trend</h3>
+          <p class="text-xs text-stone-500 dark:text-stone-400">Habits completed each day in the selected week</p>
+        </div>
+        <div class="relative h-56 w-full">
+          <canvas id="habitTrendChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- BUDGET VIEW -->
+    <section id="view-budget" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold tracking-tight">2027 Budget Tracker</h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Track monthly income, expenses, category limits, and savings rate.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <select id="budgetCurrencySelect" title="Currency symbol" class="text-xs font-semibold bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 rounded-lg px-2.5 py-2 focus:ring-2 focus:ring-[#C4623D] outline-none">
+            <option value="$">USD ($)</option>
+            <option value="S$">SGD (S$)</option>
+            <option value="€">EUR (€)</option>
+            <option value="£">GBP (£)</option>
+            <option value="RM">MYR (RM)</option>
+            <option value="¥">JPY/CNY (¥)</option>
+          </select>
+          <button type="button" id="budgetPrevMonthBtn" class="p-2 rounded-lg bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800" title="Previous month">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <select id="budgetMonthSelect" class="text-xs font-semibold bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 rounded-lg px-3 py-2 focus:ring-2 focus:ring-[#C4623D] outline-none"></select>
+          <button type="button" id="budgetNextMonthBtn" class="p-2 rounded-lg bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800" title="Next month">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Budget KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Income</span>
+            <span class="w-7 h-7 rounded-lg bg-[#4A7C59]/10 text-[#4A7C59] dark:text-[#7FBC91] flex items-center justify-center">
+              <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-semibold tracking-tight text-[#4A7C59] dark:text-[#7FBC91]" id="budgetKpiIncome">$0</div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1" id="budgetKpiIncomeCount">0 entries</p>
+        </div>
+
+        <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Expenses</span>
+            <span class="w-7 h-7 rounded-lg bg-[#C4623D]/10 text-[#C4623D] flex items-center justify-center">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-semibold tracking-tight text-[#C4623D]" id="budgetKpiExpenses">$0</div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1" id="budgetKpiBudgetLimit">of $0 budgeted</p>
+        </div>
+
+        <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Net Saved</span>
+            <span class="w-7 h-7 rounded-lg bg-[#3B5B8C]/10 text-[#3B5B8C] dark:text-[#7DA4DF] flex items-center justify-center">
+              <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-semibold tracking-tight" id="budgetKpiNet">$0</div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Income minus expenses</p>
+        </div>
+
+        <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 sm:p-5 border border-stone-200/80 dark:border-stone-800">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-medium text-stone-500 dark:text-stone-400">Savings Rate</span>
+            <span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+              <i data-lucide="percent" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="text-2xl font-semibold tracking-tight" id="budgetKpiRate">0%</div>
+          <p class="text-[11px] text-stone-500 dark:text-stone-400 mt-1">Target: 20%+ monthly</p>
+        </div>
+      </div>
+
+      <!-- Chart & Category Limits -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 flex flex-col">
+          <div class="mb-3">
+            <h3 class="font-semibold text-sm">Spending Breakdown</h3>
+            <p class="text-xs text-stone-500 dark:text-stone-400">Expenses by category</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="budgetChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-semibold text-sm">Category Budgets</h3>
+              <p class="text-xs text-stone-500 dark:text-stone-400">Edit monthly limits to watch spending pace</p>
+            </div>
+          </div>
+          <div id="budgetLimitsList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+
+      <!-- Add Transaction Form -->
+      <form id="budgetTxForm" class="bg-white dark:bg-[#1E1D1B] rounded-2xl p-4 border border-stone-200/80 dark:border-stone-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5 items-end">
+        <div>
+          <label class="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1">Type</label>
+          <select id="txTypeInput" class="w-full text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none">
+            <option value="expense">Expense</option>
+            <option value="income">Income</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1">Category</label>
+          <select id="txCategoryInput" class="w-full text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none"></select>
+        </div>
+        <div class="lg:col-span-2">
+          <label class="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1">Description</label>
+          <input type="text" id="txDescInput" required placeholder="e.g. Groceries, Salary, Transit pass" class="w-full text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1">Amount</label>
+          <input type="number" id="txAmountInput" required min="0.01" step="0.01" placeholder="0.00" class="w-full text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none" />
+        </div>
+        <div class="flex gap-2">
+          <div class="flex-1 min-w-0">
+            <label class="block text-[11px] font-medium text-stone-500 dark:text-stone-400 mb-1">Day</label>
+            <input type="number" id="txDayInput" required min="1" max="31" value="1" class="w-full text-xs bg-stone-100 dark:bg-stone-800 border-0 rounded-lg px-2.5 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none" />
+          </div>
+          <button type="submit" class="px-4 py-2.5 rounded-lg bg-[#1C1B18] dark:bg-[#F5F4F0] text-white dark:text-[#141413] text-xs font-medium hover:opacity-90 shrink-0 self-end">Add</button>
+        </div>
+      </form>
+
+      <!-- Transactions List -->
+      <div class="bg-white dark:bg-[#1E1D1B] rounded-2xl border border-stone-200/80 dark:border-stone-800 overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-stone-100 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-semibold text-sm">Transactions</h3>
+          <div class="flex items-center gap-1.5" id="budgetTxFilters">
+            <button type="button" data-tx-filter="all" class="tx-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#1C1B18] text-white dark:bg-[#F5F4F0] dark:text-[#141413]">All</button>
+            <button type="button" data-tx-filter="income" class="tx-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">Income</button>
+            <button type="button" data-tx-filter="expense" class="tx-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">Expenses</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left min-w-[520px]">
+            <thead>
+              <tr class="border-b border-stone-100 dark:border-stone-800 text-[11px] font-medium text-stone-500 dark:text-stone-400">
+                <th class="py-2.5 px-5">Date</th>
+                <th class="py-2.5 px-3">Description</th>
+                <th class="py-2.5 px-3">Category</th>
+                <th class="py-2.5 px-5 text-right">Amount</th>
+                <th class="py-2.5 px-3 w-10"></th>
+              </tr>
+            </thead>
+            <tbody id="budgetTxTableBody" class="divide-y divide-stone-100 dark:divide-stone-800/60"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REFLECTION VIEW -->
+    <section id="view-reflection" class="view-section hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-semibold tracking-tight">2027 Reflection & Check-Ins</h2>
+          <p class="text-xs text-stone-500 dark:text-stone-400 mt-0.5">Everything saves automatically in your browser as you write.</p>
+        </div>
+        <div class="inline-flex items-center gap-1.5 text-xs text-[#4A7C59] dark:text-[#7FBC91] font-medium" id="saveStatus">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> Saved
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5" id="reflectionTabs">
+        <button type="button" data-ref="annual" class="ref-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#1C1B18] text-white dark:bg-[#F5F4F0] dark:text-[#141413]">Annual Reset</button>
+        <button type="button" data-ref="q1" class="ref-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300">Q1 Check-In</button>
+        <button type="button" data-ref="q2" class="ref-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300">Q2 Check-In</button>
+        <button type="button" data-ref="q3" class="ref-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300">Q3 Check-In</button>
+        <button type="button" data-ref="q4" class="ref-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300">Q4 Wrap-Up</button>
+      </div>
+
+      <div id="reflectionPromptsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal: Add / Edit Goal -->
+  <div id="goalModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1E1D1B] w-full max-w-lg rounded-2xl border border-stone-200 dark:border-stone-700 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-800">
+        <h3 id="goalModalTitle" class="font-semibold text-base">New 2027 Goal</h3>
+        <button type="button" data-close-modal="goalModal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="goalForm" class="p-5 space-y-4">
+        <input type="hidden" id="goalEditId" />
+        <div>
+          <label class="block text-xs font-medium mb-1">Goal Title</label>
+          <input type="text" id="goalTitleInput" required placeholder="e.g. Save an emergency fund of $10,000" class="w-full text-sm bg-stone-100 dark:bg-stone-800 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium mb-1">Category</label>
+            <select id="goalCategoryInput" class="w-full text-sm bg-stone-100 dark:bg-stone-800 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none">
+              <option value="Career">Career</option>
+              <option value="Finance">Finance</option>
+              <option value="Health">Health</option>
+              <option value="Learning">Learning</option>
+              <option value="Personal">Personal</option>
+              <option value="Relationships">Relationships</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium mb-1">Target Quarter</label>
+            <select id="goalQuarterInput" class="w-full text-sm bg-stone-100 dark:bg-stone-800 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none">
+              <option value="Q1">Q1 (Jan–Mar)</option>
+              <option value="Q2">Q2 (Apr–Jun)</option>
+              <option value="Q3">Q3 (Jul–Sep)</option>
+              <option value="Q4">Q4 (Oct–Dec)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Why it matters (optional)</label>
+          <textarea id="goalWhyInput" rows="2" placeholder="Keep your motivation visible..." class="w-full text-xs bg-stone-100 dark:bg-stone-800 rounded-lg p-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none resize-none"></textarea>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium">Progress</label>
+            <span id="goalProgressVal" class="text-xs font-semibold text-[#C4623D]">0%</span>
+          </div>
+          <input type="range" id="goalProgressInput" min="0" max="100" step="5" value="0" class="w-full" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Milestones (one per line)</label>
+          <textarea id="goalMilestonesInput" rows="3" placeholder="Define the first step&#10;Complete half the target&#10;Review and celebrate" class="w-full text-xs bg-stone-100 dark:bg-stone-800 rounded-lg p-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="goalModal" class="px-4 py-2 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#C4623D] hover:bg-[#B05431] text-white text-xs font-medium">Save Goal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Word of the Year / Theme -->
+  <div id="themeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1E1D1B] w-full max-w-md rounded-2xl border border-stone-200 dark:border-stone-700 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-800">
+        <h3 class="font-semibold text-base">2027 Word & Intention</h3>
+        <button type="button" data-close-modal="themeModal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="themeForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-medium mb-1">Word of the Year</label>
+          <input type="text" id="themeWordInput" required maxlength="32" class="w-full text-sm bg-stone-100 dark:bg-stone-800 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium mb-1">Short 2027 Intention</label>
+          <textarea id="themeIntentionInput" rows="3" class="w-full text-xs bg-stone-100 dark:bg-stone-800 rounded-lg p-2.5 focus:ring-2 focus:ring-[#C4623D] outline-none resize-none"></textarea>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-close-modal="themeModal" class="px-4 py-2 rounded-lg text-xs font-medium text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#1C1B18] dark:bg-[#F5F4F0] text-white dark:text-[#141413] text-xs font-medium">Update</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Data Backup / Export / Print -->
+  <div id="dataModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-[#1E1D1B] w-full max-w-md rounded-2xl border border-stone-200 dark:border-stone-700 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-stone-100 dark:border-stone-800">
+        <h3 class="font-semibold text-base">Backup & Print</h3>
+        <button type="button" data-close-modal="dataModal" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <button type="button" id="exportJsonBtn" class="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800 text-left transition-colors">
+          <div>
+            <p class="text-sm font-medium">Export JSON Backup</p>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400">Download all 2027 goals, habits, notes & calendar</p>
+          </div>
+          <i data-lucide="download" class="w-4 h-4 text-stone-400"></i>
+        </button>
+
+        <label class="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800 text-left transition-colors cursor-pointer">
+          <div>
+            <p class="text-sm font-medium">Import Backup File</p>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400">Restore from a previously exported .json file</p>
+          </div>
+          <i data-lucide="upload" class="w-4 h-4 text-stone-400"></i>
+          <input type="file" id="importJsonInput" accept="application/json" class="hidden" />
+        </label>
+
+        <button type="button" id="printPlannerBtn" class="w-full flex items-center justify-between px-4 py-3 rounded-xl border border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-800 text-left transition-colors">
+          <div>
+            <p class="text-sm font-medium">Print Current View</p>
+            <p class="text-[11px] text-stone-500 dark:text-stone-400">Save as PDF or print directly from browser</p>
+          </div>
+          <i data-lucide="printer" class="w-4 h-4 text-stone-400"></i>
+        </button>
+
+        <div class="pt-2 border-t border-stone-100 dark:border-stone-800 flex items-center justify-between gap-2">
+          <button type="button" id="clearAllDataBtn" class="text-xs font-medium text-red-600 dark:text-red-400 hover:underline">Start Blank (Clear Data)</button>
+          <button type="button" id="restoreSampleBtn" class="text-xs font-medium text-stone-500 hover:text-stone-800 dark:hover:text-stone-200">Restore Sample Data</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    (function() {
+      const STORAGE_KEY = 'planner_2027_state_v1';
+      const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const SHORT_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const CATEGORIES = ['Career', 'Finance', 'Health', 'Learning', 'Personal', 'Relationships'];
+
+      const REFLECTION_PROMPTS = {
+        annual: [
+          { key: 'lessons_2026', title: 'Top 3 Lessons from 2026', placeholder: 'What worked well? What patterns do you want to leave behind?' },
+          { key: 'vision_2027', title: 'My 2027 Vision', placeholder: 'Fast forward to December 31, 2027. What made it a meaningful year?' },
+          { key: 'non_negotiables', title: 'Non-Negotiables', placeholder: 'What routines, boundaries, or values will you protect every week?' },
+          { key: 'exciting_2027', title: 'What I Am Most Excited About', placeholder: 'Trips, projects, milestones, or new skills to look forward to...' },
+        ],
+        q1: [
+          { key: 'q1_wins', title: 'Q1 Wins (Jan–Mar)', placeholder: 'Celebrate progress made in the first 90 days.' },
+          { key: 'q1_adjust', title: 'What Needs Adjusting?', placeholder: 'Which goals drifted or need simplifying?' },
+          { key: 'q1_energy', title: 'Energy & Focus Audit', placeholder: 'What gave you energy vs. drained it?' },
+          { key: 'q1_next', title: 'Top Focus for Q2', placeholder: 'Pick 1–3 priorities to carry forward.' },
+        ],
+        q2: [
+          { key: 'q2_wins', title: 'Q2 Wins (Apr–Jun)', placeholder: 'Highlight breakthroughs and milestones.' },
+          { key: 'q2_midyear', title: 'Mid-Year Reset Check', placeholder: 'How aligned are your actions with your Word of the Year?' },
+          { key: 'q2_drop', title: 'What to Stop Doing', placeholder: 'One commitment or habit to drop before July.' },
+          { key: 'q2_next', title: 'Top Focus for Q3', placeholder: 'Key goals for the third quarter.' },
+        ],
+        q3: [
+          { key: 'q3_wins', title: 'Q3 Wins (Jul–Sep)', placeholder: 'Reflect on your summer and early fall momentum.' },
+          { key: 'q3_lessons', title: 'Unexpected Lessons', placeholder: 'What surprised you this quarter?' },
+          { key: 'q3_sprint', title: 'Q4 Finish Line Plan', placeholder: 'Which annual goals deserve a strong final push?' },
+          { key: 'q3_rest', title: 'Rest & Recharge', placeholder: 'How will you protect recovery heading into year-end?' },
+        ],
+        q4: [
+          { key: 'q4_highlights', title: 'Defining Moments of 2027', placeholder: 'Memories, milestones, and proudest moments.' },
+          { key: 'q4_growth', title: 'How I Grew This Year', placeholder: 'Skills gained, habits solidified, mindset shifts.' },
+          { key: 'q4_gratitude', title: 'People & Things I Am Grateful For', placeholder: 'Who supported you along the way?' },
+          { key: 'q4_2028', title: 'Seed Ideas for 2028', placeholder: 'Early sparks to carry into next year.' },
+        ]
+      };
+
+      const BUDGET_EXPENSE_CATEGORIES = ['Housing', 'Food', 'Transport', 'Bills', 'Shopping', 'Health', 'Savings', 'Other'];
+      const BUDGET_INCOME_CATEGORIES = ['Salary', 'Freelance', 'Side Hustle', 'Dividends', 'Gift', 'Other'];
+      const BUDGET_COLORS = {
+        Housing: '#3B5B8C',
+        Food: '#C4623D',
+        Transport: '#B45309',
+        Bills: '#6D28D9',
+        Shopping: '#BE185D',
+        Health: '#4A7C59',
+        Savings: '#0F766E',
+        Other: '#78716C'
+      };
+
+      const CATEGORY_COLORS = {
+        Career: '#3B5B8C',
+        Finance: '#4A7C59',
+        Health: '#C4623D',
+        Learning: '#B45309',
+        Personal: '#6D28D9',
+        Relationships: '#BE185D'
+      };
+
+      function createSampleState() {
+        return {
+          darkMode: false,
+          theme: {
+            word: 'Momentum',
+            intention: 'Build steady daily systems, finish what matters most each quarter, and leave room for rest and curiosity.'
+          },
+          goals: [
+            {
+              id: 'g1',
+              title: 'Run a 10K comfortably',
+              category: 'Health',
+              quarter: 'Q2',
+              why: 'Feel stronger, sleep better, and build consistent morning energy.',
+              progress: 25,
+              milestones: [
+                { id: 'm1', text: 'Complete 3x weekly walks/jogs in January', done: true },
+                { id: 'm2', text: 'Run a steady 5K without stopping', done: false },
+                { id: 'm3', text: 'Sign up for a spring 10K event', done: false }
+              ]
+            },
+            {
+              id: 'g2',
+              title: 'Build a 6-month emergency fund',
+              category: 'Finance',
+              quarter: 'Q3',
+              why: 'Create breathing room and reduce financial stress all year.',
+              progress: 35,
+              milestones: [
+                { id: 'm4', text: 'Automate monthly transfer on payday', done: true },
+                { id: 'm5', text: 'Audit and cancel unused subscriptions', done: false },
+                { id: 'm6', text: 'Hit halfway milestone by June 2027', done: false }
+              ]
+            },
+            {
+              id: 'g3',
+              title: 'Launch 1 personal side project',
+              category: 'Career',
+              quarter: 'Q1',
+              why: 'Ship something real and learn end-to-end product delivery.',
+              progress: 50,
+              milestones: [
+                { id: 'm7', text: 'Pick one focused niche & scope', done: true },
+                { id: 'm8', text: 'Build version 1.0 MVP', done: true },
+                { id: 'm9', text: 'Share publicly and collect 10 user responses', done: false }
+              ]
+            },
+            {
+              id: 'g4',
+              title: 'Read 12 non-fiction books',
+              category: 'Learning',
+              quarter: 'Q4',
+              why: 'One book per month to expand perspective and focus.',
+              progress: 10,
+              milestones: [
+                { id: 'm10', text: 'Pick first 3 books for Q1', done: true },
+                { id: 'm11', text: 'Finish 6 books by end of June', done: false }
+              ]
+            }
+          ],
+          calendarTasks: {
+            '2027-01-01': [
+              { id: 't1', text: 'Write down 2027 Word of the Year & top 3 goals', done: false },
+              { id: 't2', text: 'Fresh New Year walk & digital reset', done: false }
+            ],
+            '2027-01-04': [
+              { id: 't3', text: 'First Monday weekly planning session', done: false }
+            ],
+            '2027-01-15': [
+              { id: 't4', text: 'Mid-January habit & budget check-in', done: false }
+            ]
+          },
+          calendarNotes: {
+            '2027-01-01': 'Start simple: clarity beats perfection.'
+          },
+          habits: [
+            { id: 'h1', name: 'Morning movement (20 min)', color: '#C4623D', checks: { '2027-01-01': true, '2027-01-02': true } },
+            { id: 'h2', name: 'Deep focus block (60 min)', color: '#3B5B8C', checks: { '2027-01-01': true } },
+            { id: 'h3', name: 'Read 15 pages', color: '#4A7C59', checks: { '2027-01-01': true, '2027-01-03': true } },
+            { id: 'h4', name: 'Track daily spending', color: '#B45309', checks: {} }
+          ],
+          reflections: {
+            lessons_2026: 'Consistency with small habits outperformed ambitious sprints every time.'
+          },
+          budget: {
+            currency: 'S$',
+            limits: {
+              Housing: 1200,
+              Food: 500,
+              Transport: 150,
+              Bills: 180,
+              Shopping: 250,
+              Health: 120,
+              Savings: 800,
+              Other: 100
+            },
+            transactions: [
+              { id: 'tx1', date: '2027-01-01', desc: 'Monthly Salary', category: 'Salary', type: 'income', amount: 4200 },
+              { id: 'tx2', date: '2027-01-02', desc: 'Digital Planner Side Sale', category: 'Side Hustle', type: 'income', amount: 180 },
+              { id: 'tx3', date: '2027-01-02', desc: 'Rent & Room Share', category: 'Housing', type: 'expense', amount: 1150 },
+              { id: 'tx4', date: '2027-01-03', desc: 'Weekly Groceries', category: 'Food', type: 'expense', amount: 135 },
+              { id: 'tx5', date: '2027-01-04', desc: 'Public Transit Top-Up', category: 'Transport', type: 'expense', amount: 60 },
+              { id: 'tx6', date: '2027-01-05', desc: 'Phone & Internet Bill', category: 'Bills', type: 'expense', amount: 85 },
+              { id: 'tx7', date: '2027-01-06', desc: 'Emergency Fund Transfer', category: 'Savings', type: 'expense', amount: 800 }
+            ]
+          }
+        };
+      }
+
+      function createEmptyState() {
+        return {
+          darkMode: state.darkMode,
+          theme: { word: 'Focus', intention: 'Write your 2027 intention here.' },
+          goals: [],
+          calendarTasks: {},
+          calendarNotes: {},
+          habits: [],
+          reflections: {},
+          budget: {
+            currency: state.budget ? state.budget.currency : '$',
+            limits: { Housing: 0, Food: 0, Transport: 0, Bills: 0, Shopping: 0, Health: 0, Savings: 0, Other: 0 },
+            transactions: []
+          }
+        };
+      }
+
+      function loadState() {
+        const fallback = createSampleState();
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (!parsed.budget) parsed.budget = fallback.budget;
+            return parsed;
+          }
+        } catch (e) {}
+        return fallback;
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let activeTab = 'overview';
+      let selectedMonth = 0; // 0 = Jan 2027
+      let selectedDateKey = '2027-01-01';
+      let habitWeekOffset = 0; // 0 = week starting Dec 28, 2026 (first week touching Jan 1, 2027) or Jan 4, 2027. Let's start at Jan 1, 2027's Monday: 2026-12-28? Even cleaner: 2027-01-04 (Week 1 full) OR show exact Mon-Sun containing Jan 1, 2027!
+      let activeReflectionTab = 'annual';
+      let overviewChart = null;
+      let habitChart = null;
+      let budgetChart = null;
+      let selectedBudgetMonth = 0;
+      let budgetTxFilter = 'all';
+
+      // Utility
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+      }
+
+      function formatDateKey(y, m, d) {
+        return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+
+      function parseDateKey(key) {
+        const [y, m, d] = key.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function showToast(msg) {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        el.className = 'bg-[#1C1B18] dark:bg-[#F5F4F0] text-white dark:text-[#141413] text-xs font-medium px-4 py-2.5 rounded-xl shadow-lg transform transition-all duration-200 translate-y-2 opacity-0 pointer-events-auto';
+        el.textContent = msg;
+        container.appendChild(el);
+        requestAnimationFrame(() => {
+          el.classList.remove('translate-y-2', 'opacity-0');
+        });
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-1');
+          setTimeout(() => el.remove(), 220);
+        }, 2400);
+      }
+
+      function applyDarkMode() {
+        document.documentElement.classList.toggle('dark', !!state.darkMode);
+      }
+
+      function updateYearProgress() {
+        const now = new Date();
+        const start2027 = new Date(2027, 0, 1);
+        const end2027 = new Date(2028, 0, 1);
+        const label = document.getElementById('countdownLabel');
+        const pctEl = document.getElementById('yearProgressPct');
+        const barEl = document.getElementById('yearProgressBar');
+        const subEl = document.getElementById('yearProgressSub');
+        const headerSub = document.getElementById('headerSubtitle');
+
+        if (now < start2027) {
+          const daysLeft = Math.ceil((start2027 - now) / (1000 * 60 * 60 * 24));
+          label.textContent = `${daysLeft} day${daysLeft === 1 ? '' : 's'} until 2027`;
+          pctEl.textContent = '0%';
+          barEl.style.width = '0%';
+          subEl.textContent = '365 fresh days ahead. Ready when you are.';
+          headerSub.textContent = `${daysLeft} days to New Year 2027`;
+        } else if (now >= end2027) {
+          label.textContent = '2027 Complete';
+          pctEl.textContent = '100%';
+          barEl.style.width = '100%';
+          subEl.textContent = 'Review your 2027 reflections & celebrate.';
+          headerSub.textContent = '2027 Year in Review';
+        } else {
+          const dayOfYear = Math.floor((now - start2027) / (1000 * 60 * 60 * 24)) + 1;
+          const pct = Math.min(100, Math.round((dayOfYear / 365) * 100));
+          label.textContent = `Day ${dayOfYear} of 365`;
+          pctEl.textContent = `${pct}%`;
+          barEl.style.width = `${pct}%`;
+          subEl.textContent = `${365 - dayOfYear} days remaining in 2027.`;
+          headerSub.textContent = `Day ${dayOfYear} of 2027`;
+        }
+      }
+
+      // Tabs
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const selected = btn.getAttribute('data-tab') === tab;
+          btn.setAttribute('aria-selected', selected ? 'true' : 'false');
+          if (!selected) {
+            btn.classList.add('text-stone-600', 'dark:text-stone-300');
+          } else {
+            btn.classList.remove('text-stone-600', 'dark:text-stone-300');
+          }
+        });
+        document.querySelectorAll('.view-section').forEach(sec => {
+          sec.classList.toggle('hidden', sec.id !== `view-${tab}`);
+        });
+        renderAll();
+      }
+
+      // Habit week helper (week 0 starts Mon Jan 4, 2027? Better: week 0 starts Mon Dec 28, 2026 so Jan 1, 2027 is visible immediately on launch!)
+      function getHabitWeekDates() {
+        const base = new Date(2026, 11, 28); // Monday Dec 28, 2026 (week containing Jan 1, 2027)
+        base.setDate(base.getDate() + habitWeekOffset * 7);
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(base);
+          d.setDate(base.getDate() + i);
+          days.push({
+            date: d,
+            key: formatDateKey(d.getFullYear(), d.getMonth(), d.getDate()),
+            shortDay: SHORT_DAYS[i],
+            label: `${SHORT_MONTHS[d.getMonth()]} ${d.getDate()}`
+          });
+        }
+        return days;
+      }
+
+      function computeHabitStreak(habit) {
+        const keys = Object.keys(habit.checks || {}).filter(k => habit.checks[k]).sort();
+        if (!keys.length) return 0;
+        let streak = 1;
+        let maxStreak = 1;
+        for (let i = 1; i < keys.length; i++) {
+          const prev = parseDateKey(keys[i - 1]);
+          const curr = parseDateKey(keys[i]);
+          const diff = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+          if (diff === 1) {
+            streak++;
+            if (streak > maxStreak) maxStreak = streak;
+          } else {
+            streak = 1;
+          }
+        }
+        return maxStreak;
+      }
+
+      // Render Overview
+      function renderOverview() {
+        document.getElementById('wordOfYearDisplay').textContent = state.theme.word || 'Focus';
+        document.getElementById('yearIntentionDisplay').textContent = state.theme.intention || '';
+        updateYearProgress();
+
+        const goals = state.goals || [];
+        const completedGoals = goals.filter(g => g.progress >= 100).length;
+        const avgProgress = goals.length
+          ? Math.round(goals.reduce((s, g) => s + Number(g.progress || 0), 0) / goals.length)
+          : 0;
+
+        const weekDays = getHabitWeekDates();
+        const totalHabitSlots = (state.habits || []).length * 7;
+        let checkedThisWeek = 0;
+        (state.habits || []).forEach(h => {
+          weekDays.forEach(d => {
+            if (h.checks && h.checks[d.key]) checkedThisWeek++;
+          });
+        });
+        const habitRate = totalHabitSlots ? Math.round((checkedThisWeek / totalHabitSlots) * 100) : 0;
+
+        let totalTasks = 0, doneTasks = 0;
+        Object.values(state.calendarTasks || {}).forEach(arr => {
+          totalTasks += arr.length;
+          doneTasks += arr.filter(t => t.done).length;
+        });
+
+        document.getElementById('kpiGoalsTotal').textContent = goals.length;
+        document.getElementById('kpiGoalsCompleted').textContent = completedGoals;
+        document.getElementById('kpiAvgProgress').textContent = `${avgProgress}%`;
+        document.getElementById('kpiHabitsRate').textContent = `${habitRate}%`;
+        document.getElementById('kpiHabitsChecked').textContent = checkedThisWeek;
+        document.getElementById('kpiTasksDone').textContent = `${doneTasks}/${totalTasks}`;
+
+        // Overview focus goals list
+        const listEl = document.getElementById('overviewGoalsList');
+        if (!goals.length) {
+          listEl.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center py-8 text-stone-400">
+            <i data-lucide="target" class="w-8 h-8 mb-2 opacity-50"></i>
+            <p class="text-sm font-medium">No 2027 goals yet</p>
+            <p class="text-xs mt-0.5">Click "Add" in the top right to create your first goal.</p>
+          </div>`;
+        } else {
+          listEl.innerHTML = goals.slice(0, 4).map(g => {
+            const color = CATEGORY_COLORS[g.category] || '#C4623D';
+            return `
+              <div class="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200/60 dark:border-stone-700/60">
+                <div class="flex items-start justify-between gap-2 mb-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2 mb-0.5">
+                      <span class="inline-block w-2 h-2 rounded-full shrink-0" style="background:${color}"></span>
+                      <span class="text-[11px] font-medium text-stone-500 dark:text-stone-400">${escapeHtml(g.category)} • ${escapeHtml(g.quarter)}</span>
+                    </div>
+                    <p class="text-sm font-medium truncate">${escapeHtml(g.title)}</p>
+                  </div>
+                  <span class="text-xs font-semibold shrink-0" style="color:${color}">${g.progress}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-stone-200 dark:bg-stone-700 overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300" style="width:${g.progress}%; background:${color}"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Quarterly Roadmap
+        const qInfo = [
+          { id: 'Q1', label: 'Jan – Mar', theme: 'Foundation & Momentum' },
+          { id: 'Q2', label: 'Apr – Jun', theme: 'Build & Deepen' },
+          { id: 'Q3', label: 'Jul – Sep', theme: 'Execute & Refine' },
+          { id: 'Q4', label: 'Oct – Dec', theme: 'Finish Strong & Reflect' }
+        ];
+        document.getElementById('quarterlyRoadmapGrid').innerHTML = qInfo.map(q => {
+          const qGoals = goals.filter(g => g.quarter === q.id);
+          const qAvg = qGoals.length ? Math.round(qGoals.reduce((s, g) => s + g.progress, 0) / qGoals.length) : 0;
+          return `
+            <button type="button" data-quarter-jump="${q.id}" class="text-left p-4 rounded-xl bg-stone-50 dark:bg-stone-800/50 hover:bg-stone-100 dark:hover:bg-stone-800 border border-stone-200/70 dark:border-stone-700/70 transition-colors">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-xs font-bold text-[#C4623D]">${q.id} 2027</span>
+                <span class="text-[11px] text-stone-500 dark:text-stone-400">${q.label}</span>
+              </div>
+              <p class="text-xs font-medium mb-2.5">${q.theme}</p>
+              <div class="flex items-center justify-between text-[11px] text-stone-500 dark:text-stone-400 mb-1">
+                <span>${qGoals.length} goal${qGoals.length === 1 ? '' : 's'}</span>
+                <span class="font-semibold text-stone-700 dark:text-stone-200">${qAvg}%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-stone-200 dark:bg-stone-700 overflow-hidden">
+                <div class="h-full bg-[#1C1B18] dark:bg-[#F5F4F0] rounded-full" style="width:${qAvg}%"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        // Chart.js Category Progress
+        renderOverviewChart();
+      }
+
+      function renderOverviewChart() {
+        const ctx = document.getElementById('overviewCategoryChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const labels = [];
+        const data = [];
+        const colors = [];
+
+        CATEGORIES.forEach(cat => {
+          const catGoals = (state.goals || []).filter(g => g.category === cat);
+          if (catGoals.length) {
+            labels.push(cat);
+            data.push(Math.round(catGoals.reduce((s, g) => s + Number(g.progress || 0), 0) / catGoals.length));
+            colors.push(CATEGORY_COLORS[cat]);
+          }
+        });
+
+        const isDark = state.darkMode;
+        const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(28,27,24,0.08)';
+        const textColor = isDark ? '#A8A29E' : '#57534E';
+
+        if (overviewChart) overviewChart.destroy();
+        overviewChart = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: labels.length ? labels : ['No goals'],
+            datasets: [{
+              label: 'Avg Progress %',
+              data: data.length ? data : [0],
+              backgroundColor: colors.length ? colors : ['#D6D3D1'],
+              borderRadius: 8,
+              maxBarThickness: 38
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (context) => ` ${context.parsed.y}% complete`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: { color: textColor, font: { size: 11 }, callback: v => v + '%' },
+                grid: { color: gridColor }
+              },
+              x: {
+                ticks: { color: textColor, font: { size: 11 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      // Render Goals View
+      function renderGoals() {
+        const catFilter = document.getElementById('goalFilterCategory').value;
+        const qFilter = document.getElementById('goalFilterQuarter').value;
+        const statusFilter = document.getElementById('goalFilterStatus').value;
+
+        const filtered = (state.goals || []).filter(g => {
+          if (catFilter !== 'All' && g.category !== catFilter) return false;
+          if (qFilter !== 'All' && g.quarter !== qFilter) return false;
+          if (statusFilter === 'completed' && g.progress < 100) return false;
+          if (statusFilter === 'active' && g.progress >= 100) return false;
+          return true;
+        });
+
+        const grid = document.getElementById('goalsGrid');
+        if (!filtered.length) {
+          grid.innerHTML = `<div class="col-span-full bg-white dark:bg-[#1E1D1B] rounded-2xl p-10 text-center border border-dashed border-stone-300 dark:border-stone-700 text-stone-500">
+            <p class="text-sm font-medium">No goals match your filters</p>
+            <p class="text-xs mt-1">Adjust filters or click "New 2027 Goal" to add one.</p>
+          </div>`;
+          return;
+        }
+
+        grid.innerHTML = filtered.map(g => {
+          const color = CATEGORY_COLORS[g.category] || '#C4623D';
+          const milestones = g.milestones || [];
+          const milestonesHtml = milestones.map(m => `
+            <label class="flex items-start gap-2 text-xs cursor-pointer group">
+              <input type="checkbox" data-toggle-milestone="${g.id}:${m.id}" ${m.done ? 'checked' : ''} class="mt-0.5 rounded border-stone-300 text-[#C4623D] focus:ring-[#C4623D]" />
+              <span class="${m.done ? 'line-through text-stone-400' : 'text-stone-700 dark:text-stone-200'}">${escapeHtml(m.text)}</span>
+            </label>
+          `).join('');
+
+          return `
+            <div class="glass-card bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 flex flex-col">
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium text-white" style="background:${color}">${escapeHtml(g.category)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">${escapeHtml(g.quarter)} 2027</span>
+                  ${g.progress >= 100 ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#4A7C59]/15 text-[#4A7C59] dark:text-[#7FBC91]">Completed</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-edit-goal="${g.id}" class="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500" title="Edit goal">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <button type="button" data-delete-goal="${g.id}" class="p-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 text-stone-400 hover:text-red-600" title="Delete goal">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </div>
+
+              <h3 class="font-semibold text-base leading-snug">${escapeHtml(g.title)}</h3>
+              ${g.why ? `<p class="text-xs text-stone-500 dark:text-stone-400 mt-1">${escapeHtml(g.why)}</p>` : ''}
+
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="text-stone-500 dark:text-stone-400">Progress</span>
+                  <span class="font-semibold" style="color:${color}">${g.progress}%</span>
+                </div>
+                <input type="range" min="0" max="100" step="5" value="${g.progress}" data-goal-slider="${g.id}" class="w-full" />
+              </div>
+
+              ${milestones.length ? `<div class="mt-4 pt-3 border-t border-stone-100 dark:border-stone-800 space-y-2">${milestonesHtml}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Render 2027 Calendar
+      function renderCalendar() {
+        const monthSelect = document.getElementById('monthSelect');
+        if (!monthSelect.options.length) {
+          MONTHS.forEach((m, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `${m} 2027`;
+            monthSelect.appendChild(opt);
+          });
+        }
+        monthSelect.value = String(selectedMonth);
+
+        const grid = document.getElementById('calendarGrid');
+        const firstDay = new Date(2027, selectedMonth, 1);
+        const daysInMonth = new Date(2027, selectedMonth + 1, 0).getDate();
+        // Monday-based offset: JS getDay() is 0=Sun..6=Sat -> convert to 0=Mon..6=Sun
+        const startOffset = (firstDay.getDay() + 6) % 7;
+
+        let html = '';
+        for (let i = 0; i < startOffset; i++) {
+          html += `<div class="h-14 sm:h-16 rounded-xl bg-stone-50/50 dark:bg-stone-900/30"></div>`;
+        }
+
+        let monthTasksCount = 0;
+        for (let day = 1; day <= daysInMonth; day++) {
+          const key = formatDateKey(2027, selectedMonth, day);
+          const tasks = state.calendarTasks[key] || [];
+          monthTasksCount += tasks.length;
+          const openCount = tasks.filter(t => !t.done).length;
+          const isSelected = key === selectedDateKey;
+          const hasNote = !!(state.calendarNotes[key] && state.calendarNotes[key].trim());
+
+          html += `
+            <button type="button" data-select-date="${key}" class="relative h-14 sm:h-16 p-1.5 rounded-xl border text-left flex flex-col justify-between transition-all ${
+              isSelected
+                ? 'bg-[#1C1B18] text-white dark:bg-[#F5F4F0] dark:text-[#141413] border-transparent shadow-sm'
+                : 'bg-stone-50/70 dark:bg-stone-800/40 border-stone-200/60 dark:border-stone-700/50 hover:border-[#C4623D]'
+            }">
+              <span class="text-xs font-medium">${day}</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                ${tasks.length > 0 ? `<span class="w-2 h-2 rounded-full ${openCount > 0 ? 'bg-[#C4623D]' : 'bg-[#4A7C59]'}"></span>` : ''}
+                ${hasNote ? `<span class="w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-stone-300 dark:bg-stone-500' : 'bg-stone-400'}"></span>` : ''}
+                ${tasks.length > 0 ? `<span class="text-[10px] opacity-75 hidden sm:inline">${tasks.length}</span>` : ''}
+              </div>
+            </button>
+          `;
+        }
+        grid.innerHTML = html;
+        document.getElementById('calendarMonthSummary').textContent = `${monthTasksCount} task${monthTasksCount === 1 ? '' : 's'} in ${MONTHS[selectedMonth]}`;
+
+        // Render selected day panel
+        const dt = parseDateKey(selectedDateKey);
+        document.getElementById('selectedDateTitle').textContent = `${DAY_NAMES[dt.getDay()]}, ${SHORT_MONTHS[dt.getMonth()]} ${dt.getDate()}, ${dt.getFullYear()}`;
+        const dayTasks = state.calendarTasks[selectedDateKey] || [];
+        const listEl = document.getElementById('dayTasksList');
+
+        if (!dayTasks.length) {
+          listEl.innerHTML = `<p class="text-xs text-stone-400 py-6 text-center">No tasks scheduled for this date yet.</p>`;
+        } else {
+          listEl.innerHTML = dayTasks.map(t => `
+            <div class="flex items-center gap-2 p-2.5 rounded-lg bg-stone-50 dark:bg-stone-800/60 border border-stone-200/50 dark:border-stone-700/50">
+              <input type="checkbox" data-toggle-task="${t.id}" ${t.done ? 'checked' : ''} class="rounded border-stone-300 text-[#C4623D] focus:ring-[#C4623D]" />
+              <span class="flex-1 text-xs ${t.done ? 'line-through text-stone-400' : ''}">${escapeHtml(t.text)}</span>
+              <button type="button" data-delete-task="${t.id}" class="text-stone-400 hover:text-red-500 p-1" title="Remove task">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          `).join('');
+        }
+
+        document.getElementById('dayNoteInput').value = state.calendarNotes[selectedDateKey] || '';
+      }
+
+      // Render Habits
+      function renderHabits() {
+        const weekDays = getHabitWeekDates();
+        const first = weekDays[0];
+        const last = weekDays[6];
+        document.getElementById('habitWeekLabel').textContent = `${first.label} – ${last.label}`;
+
+        const thead = document.getElementById('habitTableHead');
+        thead.innerHTML = `<th class="py-3 px-4 w-56">Habit</th>` +
+          weekDays.map(d => `
+            <th class="py-3 px-2 text-center">
+              <div class="font-semibold text-stone-700 dark:text-stone-200">${d.shortDay}</div>
+              <div class="text-[10px] font-normal">${d.date.getDate()} ${SHORT_MONTHS[d.date.getMonth()]}</div>
+            </th>
+          `).join('') +
+          `<th class="py-3 px-3 text-center w-20">Best</th><th class="py-3 px-2 w-10"></th>`;
+
+        const tbody = document.getElementById('habitTableBody');
+        if (!state.habits.length) {
+          tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-xs text-stone-400">No habits added yet. Start with 2–4 simple daily habits above.</td></tr>`;
+        } else {
+          tbody.innerHTML = state.habits.map(h => {
+            const best = computeHabitStreak(h);
+            return `
+              <tr class="hover:bg-stone-50/70 dark:hover:bg-stone-800/30 transition-colors">
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${h.color}"></span>
+                    <span class="text-xs font-medium">${escapeHtml(h.name)}</span>
+                  </div>
+                </td>
+                ${weekDays.map(d => {
+                  const checked = !!(h.checks && h.checks[d.key]);
+                  return `
+                    <td class="py-2.5 px-2 text-center">
+                      <button type="button" data-toggle-habit="${h.id}:${d.key}" class="w-7 h-7 rounded-lg mx-auto flex items-center justify-center transition-all border ${
+                        checked ? 'text-white border-transparent scale-105 shadow-sm' : 'border-stone-200 dark:border-stone-700 hover:border-stone-400'
+                      }" style="${checked ? `background:${h.color}` : ''}" aria-label="Toggle ${escapeHtml(h.name)} on ${d.key}">
+                        ${checked ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+                      </button>
+                    </td>
+                  `;
+                }).join('')}
+                <td class="py-3 px-3 text-center text-xs font-semibold text-stone-600 dark:text-stone-300">${best}d</td>
+                <td class="py-3 px-2 text-center">
+                  <button type="button" data-delete-habit="${h.id}" class="text-stone-400 hover:text-red-500 p-1" title="Delete habit">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        renderHabitChart(weekDays);
+      }
+
+      function renderHabitChart(weekDays) {
+        const ctx = document.getElementById('habitTrendChart');
+        if (!ctx || typeof Chart === 'undefined') return;
+        const labels = weekDays.map(d => `${d.shortDay} ${d.date.getDate()}`);
+        const counts = weekDays.map(d => state.habits.filter(h => h.checks && h.checks[d.key]).length);
+        const isDark = state.darkMode;
+        const maxY = Math.max(1, state.habits.length);
+
+        if (habitChart) habitChart.destroy();
+        habitChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Habits Completed',
+              data: counts,
+              borderColor: '#4A7C59',
+              backgroundColor: 'rgba(74, 124, 89, 0.14)',
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.35,
+              pointRadius: 4,
+              pointBackgroundColor: '#4A7C59'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: maxY,
+                ticks: { stepSize: 1, color: isDark ? '#A8A29E' : '#57534E', font: { size: 11 } },
+                grid: { color: isDark ? 'rgba(255,255,255,0.08)' : 'rgba(28,27,24,0.08)' }
+              },
+              x: {
+                ticks: { color: isDark ? '#A8A29E' : '#57534E', font: { size: 11 } },
+                grid: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      // Render Budget Tracker
+      function ensureBudgetState() {
+        if (!state.budget) {
+          state.budget = {
+            currency: 'S$',
+            limits: { Housing: 0, Food: 0, Transport: 0, Bills: 0, Shopping: 0, Health: 0, Savings: 0, Other: 0 },
+            transactions: []
+          };
+        }
+        if (!state.budget.limits) state.budget.limits = {};
+        if (!Array.isArray(state.budget.transactions)) state.budget.transactions = [];
+      }
+
+      function formatMoney(num) {
+        const cur = (state.budget && state.budget.currency) || '$';
+        const val = Number(num || 0);
+        const sign = val < 0 ? '-' : '';
+        return `${sign}${cur}${Math.abs(val).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+      }
+
+      function populateBudgetCategoryOptions() {
+        const type = document.getElementById('txTypeInput').value;
+        const sel = document.getElementById('txCategoryInput');
+        const cats = type === 'income' ? BUDGET_INCOME_CATEGORIES : BUDGET_EXPENSE_CATEGORIES;
+        const current = sel.value;
+        sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+        if (cats.includes(current)) sel.value = current;
+      }
+
+      function renderBudget() {
+        ensureBudgetState();
+        const monthSel = document.getElementById('budgetMonthSelect');
+        if (!monthSel.options.length) {
+          MONTHS.forEach((m, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `${m} 2027`;
+            monthSel.appendChild(opt);
+          });
+        }
+        monthSel.value = String(selectedBudgetMonth);
+        document.getElementById('budgetCurrencySelect').value = state.budget.currency || '$';
+        populateBudgetCategoryOptions();
+
+        const monthPrefix = `2027-${String(selectedBudgetMonth + 1).padStart(2, '0')}`;
+        const monthTxs = state.budget.transactions.filter(t => (t.date || '').startsWith(monthPrefix));
+
+        const incomeTxs = monthTxs.filter(t => t.type === 'income');
+        const expenseTxs = monthTxs.filter(t => t.type === 'expense');
+        const totalIncome = incomeTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+        const totalExpenses = expenseTxs.reduce((s, t) => s + Number(t.amount || 0), 0);
+        const totalBudgeted = BUDGET_EXPENSE_CATEGORIES.reduce((s, c) => s + Number(state.budget.limits[c] || 0), 0);
+        const net = totalIncome - totalExpenses;
+        const savingsRate = totalIncome > 0 ? Math.round((net / totalIncome) * 100) : 0;
+
+        document.getElementById('budgetKpiIncome').textContent = formatMoney(totalIncome);
+        document.getElementById('budgetKpiIncomeCount').textContent = `${incomeTxs.length} entr${incomeTxs.length === 1 ? 'y' : 'ies'}`;
+        document.getElementById('budgetKpiExpenses').textContent = formatMoney(totalExpenses);
+        document.getElementById('budgetKpiBudgetLimit').textContent = `of ${formatMoney(totalBudgeted)} budgeted`;
+        const netEl = document.getElementById('budgetKpiNet');
+        netEl.textContent = formatMoney(net);
+        netEl.className = `text-2xl font-semibold tracking-tight ${net < 0 ? 'text-red-600 dark:text-red-400' : ''}`;
+        document.getElementById('budgetKpiRate').textContent = `${savingsRate}%`;
+
+        // Spending by category
+        const spentByCat = {};
+        BUDGET_EXPENSE_CATEGORIES.forEach(c => spentByCat[c] = 0);
+        expenseTxs.forEach(t => {
+          const cat = BUDGET_EXPENSE_CATEGORIES.includes(t.category) ? t.category : 'Other';
+          spentByCat[cat] += Number(t.amount || 0);
+        });
+
+        // Category limits grid
+        document.getElementById('budgetLimitsList').innerHTML = BUDGET_EXPENSE_CATEGORIES.map(cat => {
+          const spent = spentByCat[cat] || 0;
+          const limit = Number(state.budget.limits[cat] || 0);
+          const pct = limit > 0 ? Math.min(100, Math.round((spent / limit) * 100)) : 0;
+          const over = limit > 0 && spent > limit;
+          const color = over ? '#DC2626' : (BUDGET_COLORS[cat] || '#78716C');
+          return `
+            <div class="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200/60 dark:border-stone-700/60">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${BUDGET_COLORS[cat]}"></span>
+                  <span class="text-xs font-medium truncate">${cat}</span>
+                </div>
+                <div class="flex items-center gap-1 text-[11px] shrink-0">
+                  <span class="font-semibold ${over ? 'text-red-600 dark:text-red-400' : ''}">${formatMoney(spent)}</span>
+                  <span class="text-stone-400">/</span>
+                  <input type="number" min="0" step="10" value="${limit}" data-budget-limit="${cat}" aria-label="${cat} monthly budget limit" class="w-16 text-right bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-700 rounded px-1.5 py-0.5 text-[11px] outline-none focus:ring-1 focus:ring-[#C4623D]" />
+                </div>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-stone-200 dark:bg-stone-700 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-300" style="width:${pct}%; background:${color}"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Doughnut chart
+        const ctx = document.getElementById('budgetChart');
+        if (ctx && typeof Chart !== 'undefined') {
+          const activeCats = BUDGET_EXPENSE_CATEGORIES.filter(c => spentByCat[c] > 0);
+          if (budgetChart) budgetChart.destroy();
+          budgetChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+              labels: activeCats.length ? activeCats : ['No expenses'],
+              datasets: [{
+                data: activeCats.length ? activeCats.map(c => spentByCat[c]) : [1],
+                backgroundColor: activeCats.length ? activeCats.map(c => BUDGET_COLORS[c]) : ['#E7E5E4'],
+                borderWidth: 0
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              cutout: '62%',
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: {
+                    boxWidth: 10,
+                    font: { size: 11 },
+                    color: state.darkMode ? '#D6D3D1' : '#44403C'
+                  }
+                },
+                tooltip: {
+                  callbacks: {
+                    label: (context) => activeCats.length ? ` ${context.label}: ${formatMoney(context.parsed)}` : ' No expenses yet'
+                  }
+                }
+              }
+            }
+          });
+        }
+
+        // Filter buttons styling
+        document.querySelectorAll('.tx-filter-btn').forEach(btn => {
+          const active = btn.getAttribute('data-tx-filter') === budgetTxFilter;
+          btn.className = active
+            ? 'tx-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#1C1B18] text-white dark:bg-[#F5F4F0] dark:text-[#141413]'
+            : 'tx-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300';
+        });
+
+        // Transactions table
+        const visibleTxs = monthTxs
+          .filter(t => budgetTxFilter === 'all' || t.type === budgetTxFilter)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+        const tbody = document.getElementById('budgetTxTableBody');
+        if (!visibleTxs.length) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-stone-400">No transactions recorded for ${MONTHS[selectedBudgetMonth]} 2027 yet.</td></tr>`;
+        } else {
+          tbody.innerHTML = visibleTxs.map(t => {
+            const isIncome = t.type === 'income';
+            const dt = parseDateKey(t.date);
+            return `
+              <tr class="hover:bg-stone-50/70 dark:hover:bg-stone-800/30 transition-colors">
+                <td class="py-2.5 px-5 text-xs text-stone-500 dark:text-stone-400 whitespace-nowrap">${SHORT_MONTHS[dt.getMonth()]} ${dt.getDate()}</td>
+                <td class="py-2.5 px-3 text-xs font-medium">${escapeHtml(t.desc)}</td>
+                <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300">${escapeHtml(t.category)}</span></td>
+                <td class="py-2.5 px-5 text-right text-xs font-semibold whitespace-nowrap ${isIncome ? 'text-[#4A7C59] dark:text-[#7FBC91]' : 'text-[#C4623D]'}">${isIncome ? '+' : '-'}${formatMoney(t.amount)}</td>
+                <td class="py-2.5 px-3 text-center">
+                  <button type="button" data-delete-tx="${t.id}" class="text-stone-400 hover:text-red-500 p-1" title="Delete transaction">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      }
+
+      // Render Reflections
+      function renderReflections() {
+        document.querySelectorAll('.ref-tab-btn').forEach(btn => {
+          const active = btn.getAttribute('data-ref') === activeReflectionTab;
+          btn.className = active
+            ? 'ref-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#1C1B18] text-white dark:bg-[#F5F4F0] dark:text-[#141413]'
+            : 'ref-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-[#1E1D1B] border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-50 dark:hover:bg-stone-800';
+        });
+
+        const prompts = REFLECTION_PROMPTS[activeReflectionTab] || [];
+        document.getElementById('reflectionPromptsContainer').innerHTML = prompts.map(p => `
+          <div class="bg-white dark:bg-[#1E1D1B] rounded-2xl p-5 border border-stone-200/80 dark:border-stone-800 flex flex-col">
+            <label for="ref_${p.key}" class="font-semibold text-sm mb-2">${escapeHtml(p.title)}</label>
+            <textarea id="ref_${p.key}" data-ref-key="${p.key}" rows="5" placeholder="${escapeHtml(p.placeholder)}" class="w-full text-xs leading-relaxed bg-stone-50 dark:bg-stone-800/60 border border-stone-200/60 dark:border-stone-700/60 rounded-xl p-3 focus:ring-2 focus:ring-[#C4623D] outline-none resize-y flex-1">${escapeHtml(state.reflections[p.key] || '')}</textarea>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        applyDarkMode();
+        if (activeTab === 'overview') renderOverview();
+        if (activeTab === 'goals') renderGoals();
+        if (activeTab === 'calendar') renderCalendar();
+        if (activeTab === 'habits') renderHabits();
+        if (activeTab === 'budget') renderBudget();
+        if (activeTab === 'reflection') renderReflections();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      }
+
+      // Modal Helpers
+      function openModal(id) {
+        const el = document.getElementById(id);
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      function openGoalModal(goalId = null) {
+        const form = document.getElementById('goalForm');
+        form.reset();
+        document.getElementById('goalEditId').value = goalId || '';
+        if (goalId) {
+          const g = state.goals.find(x => x.id === goalId);
+          if (!g) return;
+          document.getElementById('goalModalTitle').textContent = 'Edit 2027 Goal';
+          document.getElementById('goalTitleInput').value = g.title;
+          document.getElementById('goalCategoryInput').value = g.category;
+          document.getElementById('goalQuarterInput').value = g.quarter;
+          document.getElementById('goalWhyInput').value = g.why || '';
+          document.getElementById('goalProgressInput').value = g.progress || 0;
+          document.getElementById('goalProgressVal').textContent = (g.progress || 0) + '%';
+          document.getElementById('goalMilestonesInput').value = (g.milestones || []).map(m => m.text).join('\n');
+        } else {
+          document.getElementById('goalModalTitle').textContent = 'New 2027 Goal';
+          document.getElementById('goalProgressInput').value = 0;
+          document.getElementById('goalProgressVal').textContent = '0%';
+        }
+        openModal('goalModal');
+      }
+
+      // Event Listeners
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      ['goalModal', 'themeModal', 'dataModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) closeModal(id);
+        });
+      });
+
+      document.getElementById('themeToggleBtn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById('openQuickAddBtn').addEventListener('click', () => openGoalModal(null));
+      document.getElementById('addGoalBtn').addEventListener('click', () => openGoalModal(null));
+      document.getElementById('openDataMenuBtn').addEventListener('click', () => openModal('dataModal'));
+
+      document.getElementById('editThemeBtn').addEventListener('click', () => {
+        document.getElementById('themeWordInput').value = state.theme.word || '';
+        document.getElementById('themeIntentionInput').value = state.theme.intention || '';
+        openModal('themeModal');
+      });
+
+      document.getElementById('themeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.theme.word = document.getElementById('themeWordInput').value.trim() || 'Focus';
+        state.theme.intention = document.getElementById('themeIntentionInput').value.trim();
+        saveState();
+        closeModal('themeModal');
+        renderOverview();
+        showToast('2027 Word & Intention updated');
+      });
+
+      document.getElementById('goalProgressInput').addEventListener('input', (e) => {
+        document.getElementById('goalProgressVal').textContent = e.target.value + '%';
+      });
+
+      document.getElementById('goalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const editId = document.getElementById('goalEditId').value;
+        const title = document.getElementById('goalTitleInput').value.trim();
+        if (!title) return;
+        const category = document.getElementById('goalCategoryInput').value;
+        const quarter = document.getElementById('goalQuarterInput').value;
+        const why = document.getElementById('goalWhyInput').value.trim();
+        const progress = Number(document.getElementById('goalProgressInput').value);
+        const lines = document.getElementById('goalMilestonesInput').value
+          .split('\n').map(s => s.trim()).filter(Boolean);
+
+        if (editId) {
+          const existing = state.goals.find(g => g.id === editId);
+          if (existing) {
+            existing.title = title;
+            existing.category = category;
+            existing.quarter = quarter;
+            existing.why = why;
+            existing.progress = progress;
+            const prevDoneMap = {};
+            (existing.milestones || []).forEach(m => { prevDoneMap[m.text] = m.done; });
+            existing.milestones = lines.map(txt => ({ id: uid('m'), text: txt, done: !!prevDoneMap[txt] }));
+          }
+          showToast('Goal updated');
+        } else {
+          state.goals.unshift({
+            id: uid('g'),
+            title,
+            category,
+            quarter,
+            why,
+            progress,
+            milestones: lines.map(txt => ({ id: uid('m'), text: txt, done: false }))
+          });
+          showToast('New 2027 goal added');
+        }
+        saveState();
+        closeModal('goalModal');
+        renderAll();
+      });
+
+      // Goal filters
+      ['goalFilterCategory', 'goalFilterQuarter', 'goalFilterStatus'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => renderGoals());
+      });
+      document.getElementById('resetGoalFiltersBtn').addEventListener('click', () => {
+        document.getElementById('goalFilterCategory').value = 'All';
+        document.getElementById('goalFilterQuarter').value = 'All';
+        document.getElementById('goalFilterStatus').value = 'All';
+        renderGoals();
+      });
+
+      // Delegated clicks & inputs
+      document.addEventListener('click', (e) => {
+        const jumpBtn = e.target.closest('[data-jump]');
+        if (jumpBtn) {
+          switchTab(jumpBtn.getAttribute('data-jump'));
+          return;
+        }
+        const qJump = e.target.closest('[data-quarter-jump]');
+        if (qJump) {
+          document.getElementById('goalFilterQuarter').value = qJump.getAttribute('data-quarter-jump');
+          switchTab('goals');
+          return;
+        }
+        const editGoalBtn = e.target.closest('[data-edit-goal]');
+        if (editGoalBtn) {
+          openGoalModal(editGoalBtn.getAttribute('data-edit-goal'));
+          return;
+        }
+        const delGoalBtn = e.target.closest('[data-delete-goal]');
+        if (delGoalBtn) {
+          const id = delGoalBtn.getAttribute('data-delete-goal');
+          state.goals = state.goals.filter(g => g.id !== id);
+          saveState();
+          renderAll();
+          showToast('Goal deleted');
+          return;
+        }
+        const dateBtn = e.target.closest('[data-select-date]');
+        if (dateBtn) {
+          selectedDateKey = dateBtn.getAttribute('data-select-date');
+          renderCalendar();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+          return;
+        }
+        const delTaskBtn = e.target.closest('[data-delete-task]');
+        if (delTaskBtn) {
+          const tid = delTaskBtn.getAttribute('data-delete-task');
+          state.calendarTasks[selectedDateKey] = (state.calendarTasks[selectedDateKey] || []).filter(t => t.id !== tid);
+          saveState();
+          renderCalendar();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+          return;
+        }
+        const habitToggleBtn = e.target.closest('[data-toggle-habit]');
+        if (habitToggleBtn) {
+          const [hid, dkey] = habitToggleBtn.getAttribute('data-toggle-habit').split(':');
+          const h = state.habits.find(x => x.id === hid);
+          if (h) {
+            h.checks = h.checks || {};
+            h.checks[dkey] = !h.checks[dkey];
+            saveState();
+            renderHabits();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+          }
+          return;
+        }
+        const delHabitBtn = e.target.closest('[data-delete-habit]');
+        if (delHabitBtn) {
+          const hid = delHabitBtn.getAttribute('data-delete-habit');
+          state.habits = state.habits.filter(h => h.id !== hid);
+          saveState();
+          renderHabits();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+          showToast('Habit removed');
+          return;
+        }
+        const delTxBtn = e.target.closest('[data-delete-tx]');
+        if (delTxBtn) {
+          const id = delTxBtn.getAttribute('data-delete-tx');
+          state.budget.transactions = state.budget.transactions.filter(t => t.id !== id);
+          saveState();
+          renderBudget();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+          showToast('Transaction removed');
+          return;
+        }
+        const txFilterBtn = e.target.closest('.tx-filter-btn');
+        if (txFilterBtn) {
+          budgetTxFilter = txFilterBtn.getAttribute('data-tx-filter');
+          renderBudget();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+          return;
+        }
+        const refTabBtn = e.target.closest('.ref-tab-btn');
+        if (refTabBtn) {
+          activeReflectionTab = refTabBtn.getAttribute('data-ref');
+          renderReflections();
+          return;
+        }
+      });
+
+      document.addEventListener('change', (e) => {
+        if (e.target.matches('[data-toggle-milestone]')) {
+          const [gid, mid] = e.target.getAttribute('data-toggle-milestone').split(':');
+          const g = state.goals.find(x => x.id === gid);
+          if (g) {
+            const m = (g.milestones || []).find(x => x.id === mid);
+            if (m) m.done = e.target.checked;
+            if (g.milestones.length) {
+              const doneCount = g.milestones.filter(x => x.done).length;
+              g.progress = Math.round((doneCount / g.milestones.length) * 100);
+            }
+            saveState();
+            renderGoals();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+          }
+        }
+        if (e.target.matches('[data-budget-limit]')) {
+          const cat = e.target.getAttribute('data-budget-limit');
+          state.budget.limits[cat] = Math.max(0, Number(e.target.value || 0));
+          saveState();
+          renderBudget();
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        if (e.target.matches('[data-toggle-task]')) {
+          const tid = e.target.getAttribute('data-toggle-task');
+          const t = (state.calendarTasks[selectedDateKey] || []).find(x => x.id === tid);
+          if (t) {
+            t.done = e.target.checked;
+            saveState();
+            renderCalendar();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+          }
+        }
+      });
+
+      document.addEventListener('input', (e) => {
+        if (e.target.matches('[data-goal-slider]')) {
+          const gid = e.target.getAttribute('data-goal-slider');
+          const g = state.goals.find(x => x.id === gid);
+          if (g) {
+            g.progress = Number(e.target.value);
+            saveState();
+            renderGoals();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+          }
+        }
+        if (e.target.matches('[data-ref-key]')) {
+          const key = e.target.getAttribute('data-ref-key');
+          state.reflections[key] = e.target.value;
+          saveState();
+          const status = document.getElementById('saveStatus');
+          status.innerHTML = '<i data-lucide="check-circle-2" class="w-4 h-4"></i> Saved';
+          if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+      });
+
+      // Calendar navigation & day task form
+      document.getElementById('monthSelect').addEventListener('change', (e) => {
+        selectedMonth = Number(e.target.value);
+        selectedDateKey = formatDateKey(2027, selectedMonth, 1);
+        renderCalendar();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('prevMonthBtn').addEventListener('click', () => {
+        selectedMonth = (selectedMonth + 11) % 12;
+        selectedDateKey = formatDateKey(2027, selectedMonth, 1);
+        renderCalendar();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('nextMonthBtn').addEventListener('click', () => {
+        selectedMonth = (selectedMonth + 1) % 12;
+        selectedDateKey = formatDateKey(2027, selectedMonth, 1);
+        renderCalendar();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('dayTaskForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('dayTaskInput');
+        const text = input.value.trim();
+        if (!text) return;
+        state.calendarTasks[selectedDateKey] = state.calendarTasks[selectedDateKey] || [];
+        state.calendarTasks[selectedDateKey].push({ id: uid('t'), text, done: false });
+        input.value = '';
+        saveState();
+        renderCalendar();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        showToast('Task added to ' + selectedDateKey);
+      });
+      document.getElementById('dayNoteInput').addEventListener('input', (e) => {
+        state.calendarNotes[selectedDateKey] = e.target.value;
+        saveState();
+      });
+
+      // Habit navigation & form
+      document.getElementById('prevWeekBtn').addEventListener('click', () => {
+        habitWeekOffset--;
+        renderHabits();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('nextWeekBtn').addEventListener('click', () => {
+        habitWeekOffset++;
+        renderHabits();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('addHabitForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('habitNameInput');
+        const name = nameInput.value.trim();
+        if (!name) return;
+        const color = document.getElementById('habitColorSelect').value;
+        state.habits.push({ id: uid('h'), name, color, checks: {} });
+        nameInput.value = '';
+        saveState();
+        renderHabits();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        showToast('Habit added');
+      });
+
+      // Budget Tracker listeners
+      document.getElementById('budgetMonthSelect').addEventListener('change', (e) => {
+        selectedBudgetMonth = Number(e.target.value);
+        renderBudget();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('budgetPrevMonthBtn').addEventListener('click', () => {
+        selectedBudgetMonth = (selectedBudgetMonth + 11) % 12;
+        renderBudget();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('budgetNextMonthBtn').addEventListener('click', () => {
+        selectedBudgetMonth = (selectedBudgetMonth + 1) % 12;
+        renderBudget();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('budgetCurrencySelect').addEventListener('change', (e) => {
+        state.budget.currency = e.target.value;
+        saveState();
+        renderBudget();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+      });
+      document.getElementById('txTypeInput').addEventListener('change', populateBudgetCategoryOptions);
+      document.getElementById('budgetTxForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        ensureBudgetState();
+        const type = document.getElementById('txTypeInput').value;
+        const category = document.getElementById('txCategoryInput').value;
+        const desc = document.getElementById('txDescInput').value.trim();
+        const amount = Number(document.getElementById('txAmountInput').value);
+        const daysInMonth = new Date(2027, selectedBudgetMonth + 1, 0).getDate();
+        const day = Math.min(daysInMonth, Math.max(1, Number(document.getElementById('txDayInput').value || 1)));
+        if (!desc || !amount || amount <= 0) return;
+        const dateKey = formatDateKey(2027, selectedBudgetMonth, day);
+        state.budget.transactions.push({
+          id: uid('tx'),
+          date: dateKey,
+          desc,
+          category,
+          type,
+          amount
+        });
+        document.getElementById('txDescInput').value = '';
+        document.getElementById('txAmountInput').value = '';
+        saveState();
+        renderBudget();
+        if (typeof lucide !== 'undefined') lucide.createIcons();
+        showToast(type === 'income' ? 'Income logged' : 'Expense logged');
+      });
+
+      // Data Backup / Print / Reset
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '2027-new-year-planner-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed && typeof parsed === 'object') {
+              state = Object.assign(createSampleState(), parsed);
+              saveState();
+              closeModal('dataModal');
+              renderAll();
+              showToast('Backup restored');
+            }
+          } catch (err) {
+            showToast('Invalid JSON backup file');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('printPlannerBtn').addEventListener('click', () => {
+        closeModal('dataModal');
+        setTimeout(() => window.print(), 150);
+      });
+
+      document.getElementById('clearAllDataBtn').addEventListener('click', () => {
+        state = createEmptyState();
+        saveState();
+        closeModal('dataModal');
+        renderAll();
+        showToast('Planner cleared for a fresh start');
+      });
+
+      document.getElementById('restoreSampleBtn').addEventListener('click', () => {
+        const dm = state.darkMode;
+        state = createSampleState();
+        state.darkMode = dm;
+        saveState();
+        closeModal('dataModal');
+        renderAll();
+        showToast('Sample 2027 data restored');
+      });
+
+      // Init
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
